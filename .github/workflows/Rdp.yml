@@ -15,7 +15,7 @@ jobs:
           Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' -Name "UserAuthentication" -Value 0 -Force
           netsh advfirewall firewall add rule name="RDP" dir=in action=allow protocol=TCP localport=3389
           
-          $pass = ConvertTo-SecureString "Moonton123" -AsPlainText -Force
+          $pass = ConvertTo-SecureString "Mntn@2026!#" -AsPlainText -Force
           New-LocalUser -Name "Moonton" -Password $pass -AccountNeverExpires -PasswordNeverExpires
           Add-LocalGroupMember -Group "Administrators" -Member "Moonton"
           Add-LocalGroupMember -Group "Remote Desktop Users" -Member "Moonton"
@@ -28,15 +28,16 @@ jobs:
 
       - name: Install & Connect Tailscale
         run: |
-          Invoke-WebRequest -Uri "https://tailscale.com" -OutFile "$env:TEMP\ts.msi"
+          Invoke-WebRequest -Uri "https://pkgs.tailscale.com/stable/tailscale-setup-latest-amd64.msi" -OutFile "$env:TEMP\ts.msi"
           Start-Process msiexec.exe -ArgumentList "/i `"$env:TEMP\ts.msi`" /quiet /norestart" -Wait
+          Start-Sleep -Seconds 5
           & "$env:ProgramFiles\Tailscale\tailscale.exe" up --authkey=${{ secrets.TAILSCALE_AUTH_KEY }} --hostname=gh-rdp-$env:GITHUB_RUN_ID
           Start-Sleep -Seconds 5
           $ip = & "$env:ProgramFiles\Tailscale\tailscale.exe" ip -4
           Write-Host "=====================================" -ForegroundColor Green
           Write-Host "IP RDP   : $ip" -ForegroundColor Yellow
           Write-Host "Username : Moonton" -ForegroundColor Yellow
-          Write-Host "Password : Moonton123" -ForegroundColor Yellow
+          Write-Host "Password : Mntn@2026!#" -ForegroundColor Yellow
           Write-Host "=====================================" -ForegroundColor Green
 
       - name: Keep Alive
